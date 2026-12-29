@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Lifestyle</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ font-family:Arial,sans-serif;
+ background:#eef5ef;color:#203b30;
+}
+.container{max-width:600px;margin:auto}
+header{
+ background:#173d30;color:white;
+ padding:25px;border-radius:22px;
+}
+header h1{margin:0 0 10px}
+.card{
+ background:white;padding:20px;
+ border-radius:18px;margin-top:17px;
+ box-shadow:0 3px 12px #0000000c;
+}
+h2{font-size:19px}
+button{
+ border:0;border-radius:12px;
+ padding:12px 17px;
+ background:#276b50;color:white;
+ cursor:pointer;margin:5px;
+}
+button:active{transform:scale(.97)}
+.counter{font-size:30px;font-weight:bold}
+.habit{
+ display:flex;align-items:center;
+ gap:10px;padding:12px 0;
+ border-bottom:1px solid #eee;
+}
+.habit input{width:19px;height:19px}
+input[type=text]{
+ padding:12px;border:1px solid #ddd;
+ border-radius:10px;width:65%;
+}
+.progress{
+ background:#e4eee7;height:12px;
+ border-radius:20px;overflow:hidden;
+}
+.bar{height:100%;background:#3b9b6c;width:0%}
+footer{text-align:center;padding:25px;color:#718579}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+ <h1>🌿 My Lifestyle</h1>
+ <p>Build better habits. Live better.</p>
+ <p id="date"></p>
+</header>
+
+<div class="card">
+ <h2>💧 Water Tracker</h2>
+ <div class="counter"><span id="water">0</span> / 8 glasses</div>
+ <button onclick="addWater()">+ Add water</button>
+ <button onclick="resetWater()">Reset</button>
+</div>
+
+<div class="card">
+ <h2>💪 Daily Habits</h2>
+ <div id="habits">
+  <label class="habit"><input type="checkbox"> Exercise</label>
+  <label class="habit"><input type="checkbox"> Read a book</label>
+  <label class="habit"><input type="checkbox"> Eat healthy</label>
+  <label class="habit"><input type="checkbox"> Study / Learn</label>
+  <label class="habit"><input type="checkbox"> Sleep on time</label>
+ </div>
+ <p id="completed">0 of 5 completed</p>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+</div>
+
+<div class="card">
+ <h2>😊 How is your mood?</h2>
+ <button onclick="mood('😊 Happy')">😊</button>
+ <button onclick="mood('😐 Normal')">😐</button>
+ <button onclick="mood('😔 Sad')">😔</button>
+ <p id="mood">Choose your mood today.</p>
+</div>
+
+<div class="card">
+ <h2>🎯 My Daily Goal</h2>
+ <input type="text" id="goalInput" placeholder="Write your goal...">
+ <button onclick="saveGoal()">Save</button>
+ <p id="goal"></p>
+</div>
+
+<footer>Made with ❤️ for a better lifestyle</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+$("date").textContent = new Date().toDateString();
+
+let water = Number(localStorage.water || 0);
+$("water").textContent = water;
+
+function addWater(){
+ water = Math.min(8,water+1);
+ localStorage.water=water;
+ $("water").textContent=water;
+}
+function resetWater(){
+ water=0;
+ localStorage.water=0;
+ $("water").textContent=0;
+}
+
+const checks=[...document.querySelectorAll(
+ '#habits input'
+)];
+
+checks.forEach((c,i)=>{
+ c.checked=localStorage.getItem('habit'+i)==='true';
+ c.addEventListener('change',()=>{
+  localStorage.setItem('habit'+i,c.checked);
+  updateProgress();
+ });
+});
+
+function updateProgress(){
+ const count=checks.filter(c=>c.checked).length;
+ $("completed").textContent=count+' of 5 completed';
+ $("bar").style.width=(count/5*100)+'%';
+}
+updateProgress();
+
+function mood(value){
+ $("mood").textContent='Today I feel: '+value;
+ localStorage.mood=value;
+}
+if(localStorage.mood)mood(localStorage.mood);
+
+function saveGoal(){
+ const value=$("goalInput").value.trim();
+ if(!value)return;
+ localStorage.goal=value;
+ $("goal").textContent='🎯 '+value;
+ $("goalInput").value='';
+}
+if(localStorage.goal){
+ $("goal").textContent='🎯 '+localStorage.goal;
+}
+</script>
+</body>
+</html>
